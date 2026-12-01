@@ -226,6 +226,14 @@ export async function updateAdminBundle(payload: {
 }): Promise<WeddingBundle> {
   const now = new Date().toISOString();
   const sb = getSupabaseAdminClient();
+  const normalizedEvents = payload.events.map((ev, idx) => ({
+    ...ev,
+    sort_order: idx + 1,
+  }));
+  const normalizedGifts = payload.giftAccounts.map((acc, idx) => ({
+    ...acc,
+    sort_order: idx + 1,
+  }));
 
   if (!sb) {
     const store = await readLocalStore();
@@ -235,19 +243,13 @@ export async function updateAdminBundle(payload: {
       media: normalizeMedia(payload.config.media),
       updated_at: now,
     };
-    store.events = payload.events.map((ev, idx) => ({
-      ...ev,
-      sort_order: idx + 1,
-    }));
-    store.giftAccounts = payload.giftAccounts.map((acc, idx) => ({
-      ...acc,
-      sort_order: idx + 1,
-    }));
+    store.events = normalizedEvents;
+    store.giftAccounts = normalizedGifts;
     await writeLocalStore(store);
     return getWeddingBundle();
   }
 
-  await Promise.all([
+  const [cfgRes, evUpsertRes, giftUpsertRes] = await Promise.all([
     sb
       .from("wedding_config")
       .update({
@@ -255,19 +257,46 @@ export async function updateAdminBundle(payload: {
         updated_at: now,
       })
       .eq("id", "default"),
-    sb.from("wedding_events").upsert(
-      payload.events.map((ev, idx) => ({
-        ...ev,
-        sort_order: idx + 1,
-      }))
-    ),
-    sb.from("gift_accounts").upsert(
-      payload.giftAccounts.map((acc, idx) => ({
-        ...acc,
-        sort_order: idx + 1,
-      }))
-    ),
+    sb.from("wedding_events").upsert(normalizedEvents),
+    sb.from("gift_accounts").upsert(normalizedGifts),
   ]);
+
+  if (cfgRes.error) {
+    throw new Error(`Không thể lưu cấu hình thiệp: ${cfgRes.error.message}`);
+  }
+  if (evUpsertRes.error) {
+    throw new Error(`Không thể lưu lịch trình: ${evUpsertRes.error.message}`);
+  }
+  if (giftUpsertRes.error) {
+    throw new Error(
+      `Không thể lưu tài khoản quà mừng: ${giftUpsertRes.error.message}`
+    );
+  }
+
+  // Đồng bộ xóa các sự kiện đã bị gỡ khỏi danh sách trong Admin
+  const { data: existingEventRows, error: listEvErr } = await sb
+    .from("wedding_events")
+    .select("id");
+  if (listEvErr) {
+    throw new Error(
+      `Không thể kiểm tra danh sách sự kiện cũ: ${listEvErr.message}`
+    );
+  }
+
+  const incomingEventIds = new Set(normalizedEvents.map((ev) => ev.id));
+  const removedEventIds = (existingEventRows ?? [])
+    .map((row) => String(row.id))
+    .filter((id) => !incomingEventIds.has(id));
+
+  if (removedEventIds.length > 0) {
+    const { error: delEvErr } = await sb
+      .from("wedding_events")
+      .delete()
+      .in("id", removedEventIds);
+    if (delEvErr) {
+      throw new Error(`Không thể xóa sự kiện đã gỡ: ${delEvErr.message}`);
+    }
+  }
 
   return getWeddingBundle();
 }

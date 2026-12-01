@@ -11,6 +11,7 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { formatWeddingDateDots } from "@/lib/events";
 import { WeddingBundle } from "@/types/wedding";
 import { TabCoupleFamily } from "./TabCoupleFamily";
 import { TabEvents } from "./TabEvents";
@@ -220,6 +221,10 @@ export function AdminDashboard({
             {activeTab === "events" && (
               <TabEvents
                 events={bundle.events}
+                defaultDateLabel={formatWeddingDateDots(
+                  bundle.config.wedding_date
+                )}
+                defaultLunarLabel={bundle.config.lunar_date_text}
                 onChange={(events) => setBundle({ ...bundle, events })}
               />
             )}
