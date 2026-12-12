@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
 import { resolveCeremonyType } from "@/lib/ceremony";
+import { buildOgImageUrl } from "@/lib/og-image";
 import { getGuestLinkBySlug, getWeddingBundle } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -16,11 +17,6 @@ async function resolveSiteOrigin(): Promise<string> {
   const host = reqHeaders.get("x-forwarded-host") || reqHeaders.get("host");
   const proto = reqHeaders.get("x-forwarded-proto") || "http";
   return host ? `${proto}://${host}` : "http://localhost:3003";
-}
-
-function toAbsoluteUrl(urlOrPath: string, origin: string): string {
-  if (/^https?:\/\//i.test(urlOrPath)) return urlOrPath;
-  return `${origin}${urlOrPath.startsWith("/") ? "" : "/"}${urlOrPath}`;
 }
 
 /**
@@ -44,9 +40,10 @@ export async function generateMetadata({
     .replace(/\{groom\}/g, config.groom_name)
     .replace(/\{bride\}/g, config.bride_name);
 
-  const ogImageUrl = toAbsoluteUrl(
+  const ogImageUrl = buildOgImageUrl(
+    origin,
     config.media.ogImage || config.media.envelopeLeft,
-    origin
+    config.updated_at
   );
 
   return {
@@ -57,7 +54,21 @@ export async function generateMetadata({
       description: config.og_description,
       type: "website",
       locale: "vi_VN",
-      images: [{ url: ogImageUrl, width: 1200, height: 630 }],
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: `${config.groom_name} & ${config.bride_name}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: config.og_description,
+      images: [ogImageUrl],
     },
   };
 }

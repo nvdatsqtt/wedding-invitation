@@ -24,7 +24,11 @@ const FIXED_SLOTS: {
   { key: "groomPortrait", label: "Chân dung Chú rể", hint: "Tỉ lệ dọc 1:2" },
   { key: "thankYouBg", label: "Ảnh nền Lời Cảm Ơn", hint: "Tỉ lệ ngang 16:9" },
   { key: "toolbarAvatar", label: "Avatar thanh công cụ", hint: "Ảnh vuông" },
-  { key: "ogImage", label: "Ảnh chia sẻ Zalo / FB", hint: "Khuyến nghị ngang" },
+  {
+    key: "ogImage",
+    label: "Ảnh chia sẻ Zalo / FB",
+    hint: "Tự căn khung 1200×630 (không cắt mặt)",
+  },
 ];
 
 /**
@@ -132,11 +136,19 @@ export function TabMediaAlbum({ media, onChange }: TabMediaAlbumProps) {
                 key={slot.key}
                 className="flex flex-col rounded-[10px] border border-[#E7E1E3] bg-[#FAF7F8] p-2.5"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden rounded-[6px] bg-white border border-[#EEE]">
+                <div
+                  className={`${
+                    slot.key === "ogImage"
+                      ? "aspect-[1200/630] bg-[#EFEAEB]"
+                      : "aspect-[3/4] bg-white"
+                  } w-full overflow-hidden rounded-[6px] border border-[#EEE]`}
+                >
                   <img
                     src={media[slot.key]}
                     alt={slot.label}
-                    className="h-full w-full object-cover"
+                    className={`h-full w-full ${
+                      slot.key === "ogImage" ? "object-contain" : "object-cover"
+                    }`}
                   />
                 </div>
                 <p className="mt-2 text-[12px] font-semibold text-[#35302F] leading-tight">

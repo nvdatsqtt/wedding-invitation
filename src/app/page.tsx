@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
 import { getCeremonyLabel, resolveCeremonyType } from "@/lib/ceremony";
+import { buildOgImageUrl } from "@/lib/og-image";
 import { getWeddingBundle } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +22,6 @@ async function resolveSiteOrigin(): Promise<string> {
   const host = reqHeaders.get("x-forwarded-host") || reqHeaders.get("host");
   const proto = reqHeaders.get("x-forwarded-proto") || "http";
   return host ? `${proto}://${host}` : "http://localhost:3003";
-}
-
-function toAbsoluteUrl(urlOrPath: string, origin: string): string {
-  if (/^https?:\/\//i.test(urlOrPath)) return urlOrPath;
-  return `${origin}${urlOrPath.startsWith("/") ? "" : "/"}${urlOrPath}`;
 }
 
 /**
@@ -57,9 +53,10 @@ export async function generateMetadata({
     .replace(/\{bride\}/g, config.bride_name)
     .replace(/\{ceremony\}/g, getCeremonyLabel(ceremonyType));
 
-  const ogImageUrl = toAbsoluteUrl(
+  const ogImageUrl = buildOgImageUrl(
+    origin,
     config.media.ogImage || config.media.envelopeLeft,
-    origin
+    config.updated_at
   );
 
   return {
@@ -75,6 +72,7 @@ export async function generateMetadata({
           url: ogImageUrl,
           width: 1200,
           height: 630,
+          type: "image/jpeg",
           alt: `${config.groom_name} & ${config.bride_name}`,
         },
       ],
