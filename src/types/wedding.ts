@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { CeremonyType } from "@/lib/ceremony";
+import type { CeremonyEventMap, CeremonyType } from "@/lib/ceremony";
 
-export type { CeremonyType } from "@/lib/ceremony";
+export type { CeremonyEventMap, CeremonyType } from "@/lib/ceremony";
 
 /**
  * Cấu trúc đường dẫn toàn bộ hình ảnh trên thiệp cưới.
@@ -27,6 +27,7 @@ export interface WeddingConfig {
   groom_name: string;
   bride_name: string;
   ceremony_type: CeremonyType;
+  ceremony_events: CeremonyEventMap;
   monogram_left: string;
   monogram_right: string;
   wedding_date: string; // Định dạng YYYY-MM-DD
@@ -36,8 +37,10 @@ export interface WeddingConfig {
   vertical_quote_right: string;
   bride_father: string;
   bride_mother: string;
+  bride_address: string;
   groom_father: string;
   groom_mother: string;
+  groom_address: string;
   hospitality_note: string;
   rsvp_intro: string;
   thank_you_title: string;
@@ -159,10 +162,21 @@ export const weddingMediaSchema = z.object({
 
 export const ceremonyTypeSchema = z.enum(["thanh-hon", "vu-quy", "bao-hy"]);
 
+export const ceremonyEventMapSchema = z.object({
+  "thanh-hon": z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+  "vu-quy": z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+  "bao-hy": z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+});
+
 export const weddingConfigUpdateSchema = z.object({
   groom_name: z.string().trim().min(1, "Vui lòng nhập tên chú rể").max(80),
   bride_name: z.string().trim().min(1, "Vui lòng nhập tên cô dâu").max(80),
   ceremony_type: ceremonyTypeSchema.default("thanh-hon"),
+  ceremony_events: ceremonyEventMapSchema.default({
+    "thanh-hon": [],
+    "vu-quy": [],
+    "bao-hy": [],
+  }),
   monogram_left: z.string().trim().min(1).max(3),
   monogram_right: z.string().trim().min(1).max(3),
   wedding_date: z
@@ -174,8 +188,10 @@ export const weddingConfigUpdateSchema = z.object({
   vertical_quote_right: z.string().trim().min(1).max(120),
   bride_father: z.string().trim().max(100),
   bride_mother: z.string().trim().max(100),
+  bride_address: z.string().trim().max(200).default(""),
   groom_father: z.string().trim().max(100),
   groom_mother: z.string().trim().max(100),
+  groom_address: z.string().trim().max(200).default(""),
   hospitality_note: z.string().trim().max(300),
   rsvp_intro: z.string().trim().max(300),
   thank_you_title: z.string().trim().min(1).max(80),

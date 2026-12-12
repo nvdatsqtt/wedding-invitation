@@ -221,11 +221,18 @@ export function AdminDashboard({
             {activeTab === "events" && (
               <TabEvents
                 events={bundle.events}
+                ceremonyEvents={bundle.config.ceremony_events}
                 defaultDateLabel={formatWeddingDateDots(
                   bundle.config.wedding_date
                 )}
                 defaultLunarLabel={bundle.config.lunar_date_text}
                 onChange={(events) => setBundle({ ...bundle, events })}
+                onChangeCeremonyEvents={(ceremony_events) =>
+                  setBundle({
+                    ...bundle,
+                    config: { ...bundle.config, ceremony_events },
+                  })
+                }
               />
             )}
             {activeTab === "media" && (

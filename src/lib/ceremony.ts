@@ -3,6 +3,17 @@
  */
 export type CeremonyType = "thanh-hon" | "vu-quy" | "bao-hy";
 
+/**
+ * Bản đồ gắn danh sách ID sự kiện lịch trình sẽ hiển thị ứng với từng loại hôn lễ.
+ */
+export type CeremonyEventMap = Record<CeremonyType, string[]>;
+
+export const DEFAULT_CEREMONY_EVENTS: CeremonyEventMap = {
+  "thanh-hon": ["groom_ceremony", "bao_hy_party"],
+  "vu-quy": ["bride_vu_quy", "bao_hy_party"],
+  "bao-hy": ["bao_hy_party"],
+};
+
 export interface CeremonyOption {
   value: CeremonyType;
   label: string;
@@ -81,4 +92,58 @@ export function buildQuickInviteUrl(
   }
   params.set("le", ceremonyType);
   return `${cleanOrigin}/?${params.toString()}`;
+}
+
+/**
+ * Chuẩn hóa dữ liệu cấu hình gắn lịch trình theo loại hôn lễ từ JSON/Supabase.
+ */
+export function normalizeCeremonyEventMap(
+  raw: unknown,
+  fallback: CeremonyEventMap = DEFAULT_CEREMONY_EVENTS
+): CeremonyEventMap {
+  const source =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+
+  const pickIds = (key: CeremonyType): string[] => {
+    const val = source[key];
+    if (!Array.isArray(val)) return [...fallback[key]];
+    return val
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  };
+
+  return {
+    "thanh-hon": pickIds("thanh-hon"),
+    "vu-quy": pickIds("vu-quy"),
+    "bao-hy": pickIds("bao-hy"),
+  };
+}
+
+/**
+ * Lọc danh sách sự kiện hiển thị theo loại hôn lễ đã chọn.
+ * Nếu loại hôn lễ chưa gắn ID sự kiện nào khớp với danh sách hiện tại thì hiển thị toàn bộ sự kiện đang bật.
+ */
+export function filterEventsForCeremony<
+  T extends { id: string; enabled: boolean },
+>(
+  events: T[],
+  ceremonyType: CeremonyType,
+  ceremonyEvents?: CeremonyEventMap
+): T[] {
+  const enabledEvents = events.filter((ev) => ev.enabled);
+  const selectedIds = ceremonyEvents?.[ceremonyType];
+
+  if (!selectedIds || selectedIds.length === 0) {
+    return enabledEvents;
+  }
+
+  const knownIds = new Set(events.map((ev) => ev.id));
+  const hasAnyValidMapping = selectedIds.some((id) => knownIds.has(id));
+  if (!hasAnyValidMapping) {
+    return enabledEvents;
+  }
+
+  const selectedSet = new Set(selectedIds);
+  return enabledEvents.filter((ev) => selectedSet.has(ev.id));
 }

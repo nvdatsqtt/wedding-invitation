@@ -35,26 +35,29 @@ describe("wedding events management", () => {
     });
     const list = [...initial, third];
 
-    const reordered = reorderWeddingEvents(list, 2, 0);
+    const reordered = reorderWeddingEvents(list, 3, 0);
     expect(reordered.map((e) => e.id)).toEqual([
       third.id,
       initial[0]?.id,
       initial[1]?.id,
+      initial[2]?.id,
     ]);
-    expect(reordered.map((e) => e.sort_order)).toEqual([1, 2, 3]);
+    expect(reordered.map((e) => e.sort_order)).toEqual([1, 2, 3, 4]);
   });
 
   it("xóa đúng sự kiện và bảo vệ không xóa khi chỉ còn 1 sự kiện", () => {
     const initial = DEFAULT_WEDDING_BUNDLE.events;
-    const afterRemove = removeWeddingEvent(initial, 0);
-    expect(afterRemove).toHaveLength(1);
-    expect(afterRemove[0]?.id).toBe(initial[1]?.id);
-    expect(afterRemove[0]?.sort_order).toBe(1);
+    const afterRemoveFirst = removeWeddingEvent(initial, 0);
+    expect(afterRemoveFirst).toHaveLength(initial.length - 1);
+    expect(afterRemoveFirst[0]?.id).toBe(initial[1]?.id);
+    expect(afterRemoveFirst[0]?.sort_order).toBe(1);
 
-    // Không cho phép xóa phần tử cuối cùng
-    const stillOne = removeWeddingEvent(afterRemove, 0);
+    // Xóa tiếp để còn đúng 1 sự kiện rồi thử xóa phần tử cuối cùng
+    const single = removeWeddingEvent(afterRemoveFirst, 0);
+    expect(single).toHaveLength(1);
+    const stillOne = removeWeddingEvent(single, 0);
     expect(stillOne).toHaveLength(1);
-    expect(stillOne[0]?.id).toBe(initial[1]?.id);
+    expect(stillOne[0]?.id).toBe(initial[2]?.id);
   });
 
   it("chấp nhận cấu hình có 3 sự kiện và từ chối vượt quá giới hạn tối đa", () => {

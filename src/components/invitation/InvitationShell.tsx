@@ -3,7 +3,11 @@
 import { AnimatePresence } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildWeddingCalendar } from "@/lib/calendar";
-import { CeremonyType, getCeremonyLabel } from "@/lib/ceremony";
+import {
+  CeremonyType,
+  filterEventsForCeremony,
+  getCeremonyLabel,
+} from "@/lib/ceremony";
 import { GuestSide, WeddingBundle, WishEntry } from "@/types/wedding";
 import { AlbumLightbox } from "./AlbumLightbox";
 import { CalendarPolaroidSection } from "./CalendarPolaroidSection";
@@ -40,8 +44,16 @@ export function InvitationShell({
   ceremonyType,
 }: InvitationShellProps) {
   const { config, events, giftAccounts } = bundle;
-  const resolvedCeremonyLabel = getCeremonyLabel(
-    ceremonyType ?? config.ceremony_type
+  const resolvedCeremonyType = ceremonyType ?? config.ceremony_type;
+  const resolvedCeremonyLabel = getCeremonyLabel(resolvedCeremonyType);
+  const visibleEvents = useMemo(
+    () =>
+      filterEventsForCeremony(
+        events,
+        resolvedCeremonyType,
+        config.ceremony_events
+      ),
+    [events, resolvedCeremonyType, config.ceremony_events]
   );
   const calendar = useMemo(
     () => buildWeddingCalendar(config.wedding_date),
@@ -267,12 +279,14 @@ export function InvitationShell({
         <ParentsInfoSection
           brideFather={config.bride_father}
           brideMother={config.bride_mother}
+          brideAddress={config.bride_address}
           groomFather={config.groom_father}
           groomMother={config.groom_mother}
+          groomAddress={config.groom_address}
         />
 
         <ScheduleSection
-          events={events}
+          events={visibleEvents}
           hospitalityNote={config.hospitality_note}
         />
 

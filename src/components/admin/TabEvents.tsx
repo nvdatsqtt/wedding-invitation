@@ -9,6 +9,7 @@ import {
   Trash,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import { CEREMONY_OPTIONS } from "@/lib/ceremony";
 import {
   createNewWeddingEvent,
   EVENT_PRESETS,
@@ -18,24 +19,27 @@ import {
   removeWeddingEvent,
   reorderWeddingEvents,
 } from "@/lib/events";
-import { WeddingEvent } from "@/types/wedding";
+import { CeremonyEventMap, CeremonyType, WeddingEvent } from "@/types/wedding";
 
 interface TabEventsProps {
   events: WeddingEvent[];
+  ceremonyEvents: CeremonyEventMap;
   defaultDateLabel: string;
   defaultLunarLabel: string;
   onChange: (next: WeddingEvent[]) => void;
+  onChangeCeremonyEvents: (next: CeremonyEventMap) => void;
 }
 
 /**
- * Tab 2 trong Admin: Quản lý lịch trình linh hoạt — cho phép thêm mới (theo mẫu gợi ý hoặc tùy chỉnh),
- * thay đổi thứ tự Lên/Xuống, bật/tắt hiển thị và xóa sự kiện với xác nhận 2 chạm.
+ * Tab 2 trong Admin: Quản lý lịch trình linh hoạt và gắn các buổi tiệc hiển thị theo từng loại hôn lễ.
  */
 export function TabEvents({
   events,
+  ceremonyEvents,
   defaultDateLabel,
   defaultLunarLabel,
   onChange,
+  onChangeCeremonyEvents,
 }: TabEventsProps) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const canAddMore = events.length < MAX_WEDDING_EVENTS;
@@ -64,8 +68,30 @@ export function TabEvents({
   }
 
   function handleConfirmDelete(index: number) {
+    const removedId = events[index]?.id;
     onChange(removeWeddingEvent(events, index));
+    if (removedId) {
+      onChangeCeremonyEvents({
+        "thanh-hon": ceremonyEvents["thanh-hon"].filter(
+          (id) => id !== removedId
+        ),
+        "vu-quy": ceremonyEvents["vu-quy"].filter((id) => id !== removedId),
+        "bao-hy": ceremonyEvents["bao-hy"].filter((id) => id !== removedId),
+      });
+    }
     setConfirmDeleteId(null);
+  }
+
+  function toggleCeremonyEvent(ceremony: CeremonyType, eventId: string) {
+    const current = ceremonyEvents[ceremony] ?? [];
+    const exists = current.includes(eventId);
+    const nextList = exists
+      ? current.filter((id) => id !== eventId)
+      : [...current, eventId];
+    onChangeCeremonyEvents({
+      ...ceremonyEvents,
+      [ceremony]: nextList,
+    });
   }
 
   return (
@@ -111,6 +137,62 @@ export function TabEvents({
               <span>{preset.buttonLabel}</span>
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* Cấu hình gắn lịch trình theo từng loại hôn lễ */}
+      <section className="rounded-[14px] bg-white p-4 shadow-xs border border-[#E7E1E3] space-y-3">
+        <div>
+          <h2 className="text-[15px] font-bold text-[#922B3E]">
+            Gắn lịch trình theo Loại hôn lễ
+          </h2>
+          <p className="text-[12px] text-[#6F6060]">
+            Chọn các buổi tiệc sẽ hiển thị trên thiệp khi khách mở link theo từng
+            loại hôn lễ (nếu bỏ trống tất cả ở một loại lễ thì mặc định hiển thị
+            toàn bộ sự kiện đang bật).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {CEREMONY_OPTIONS.map((opt) => {
+            const selectedIds = ceremonyEvents[opt.value] ?? [];
+            return (
+              <div
+                key={opt.value}
+                className="rounded-[10px] border border-[#EFEAEB] bg-[#FAF7F8] p-3 space-y-2"
+              >
+                <p className="text-[13px] font-bold text-[#922B3E]">
+                  {opt.label}
+                </p>
+                <div className="space-y-1.5">
+                  {events.map((ev, idx) => {
+                    const checked = selectedIds.includes(ev.id);
+                    return (
+                      <label
+                        key={`${opt.value}-${ev.id}`}
+                        className={`flex items-start gap-2 rounded-[8px] border px-2.5 py-1.5 text-[12px] cursor-pointer transition ${
+                          checked
+                            ? "border-[#EFB8C8] bg-white text-[#35302F]"
+                            : "border-transparent bg-white/60 text-[#6F6060]"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleCeremonyEvent(opt.value, ev.id)}
+                          className="mt-0.5 accent-[#922B3E] h-3.5 w-3.5 shrink-0"
+                        />
+                        <span className="leading-snug">
+                          {idx + 1}. {ev.title || "Sự kiện chưa đặt tên"}
+                          {!ev.enabled && " (đang ẩn)"}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

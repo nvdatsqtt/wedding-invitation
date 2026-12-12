@@ -3,18 +3,22 @@
 interface ParentsInfoSectionProps {
   brideFather: string;
   brideMother: string;
+  brideAddress?: string;
   groomFather: string;
   groomMother: string;
+  groomAddress?: string;
 }
 
 /**
- * Phần 5: Thông tin phụ huynh hai bên Nhà Trai (trái) / Nhà Gái (phải) kèm huy hiệu Song Hỷ (囍) màu đỏ ở đỉnh thẻ lịch trình.
+ * Phần 5: Thông tin phụ huynh hai bên Nhà Trai (trái) / Nhà Gái (phải) kèm địa chỉ gia đình và huy hiệu Song Hỷ (囍).
  */
 export function ParentsInfoSection({
   brideFather,
   brideMother,
+  brideAddress,
   groomFather,
   groomMother,
+  groomAddress,
 }: ParentsInfoSectionProps) {
   return (
     <section
@@ -32,6 +36,11 @@ export function ParentsInfoSection({
           <p className="mt-1 font-serif text-[13px] font-medium uppercase leading-snug text-[#6F6060]">
             {groomMother}
           </p>
+          {groomAddress?.trim() && (
+            <p className="mt-1.5 font-serif text-[12px] italic leading-snug text-[#6F6060]/90">
+              {groomAddress}
+            </p>
+          )}
         </div>
 
         <div>
@@ -44,6 +53,11 @@ export function ParentsInfoSection({
           <p className="mt-1 font-serif text-[13px] font-medium uppercase leading-snug text-[#6F6060]">
             {brideMother}
           </p>
+          {brideAddress?.trim() && (
+            <p className="mt-1.5 font-serif text-[12px] italic leading-snug text-[#6F6060]/90">
+              {brideAddress}
+            </p>
+          )}
         </div>
       </div>
 

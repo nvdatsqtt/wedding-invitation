@@ -2,7 +2,10 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { DEFAULT_WEDDING_BUNDLE } from "@/lib/defaults";
-import { resolveCeremonyType } from "@/lib/ceremony";
+import {
+  normalizeCeremonyEventMap,
+  resolveCeremonyType,
+} from "@/lib/ceremony";
 import { slugifyVietnamese } from "@/lib/slug";
 import {
   getSupabaseAdminClient,
@@ -98,9 +101,21 @@ async function readLocalStore(): Promise<LocalStoreData> {
       config: {
         ...fallback.config,
         ...(parsed.config ?? {}),
+        bride_address:
+          typeof parsed.config?.bride_address === "string"
+            ? parsed.config.bride_address
+            : fallback.config.bride_address,
+        groom_address:
+          typeof parsed.config?.groom_address === "string"
+            ? parsed.config.groom_address
+            : fallback.config.groom_address,
         ceremony_type: resolveCeremonyType(
           parsed.config?.ceremony_type,
           fallback.config.ceremony_type
+        ),
+        ceremony_events: normalizeCeremonyEventMap(
+          parsed.config?.ceremony_events,
+          fallback.config.ceremony_events
         ),
         media: normalizeMedia(parsed.config?.media),
       },
@@ -216,11 +231,31 @@ export async function getWeddingBundle(): Promise<WeddingBundle> {
     DEFAULT_WEDDING_BUNDLE.config.ceremony_type
   );
 
+  const resolvedCeremonyEvents = normalizeCeremonyEventMap(
+    rawConfig.ceremony_events ?? rawMedia.ceremonyEvents,
+    DEFAULT_WEDDING_BUNDLE.config.ceremony_events
+  );
+  const resolvedGroomAddress =
+    typeof rawConfig.groom_address === "string"
+      ? rawConfig.groom_address
+      : typeof rawMedia.groomAddress === "string"
+      ? rawMedia.groomAddress
+      : DEFAULT_WEDDING_BUNDLE.config.groom_address;
+  const resolvedBrideAddress =
+    typeof rawConfig.bride_address === "string"
+      ? rawConfig.bride_address
+      : typeof rawMedia.brideAddress === "string"
+      ? rawMedia.brideAddress
+      : DEFAULT_WEDDING_BUNDLE.config.bride_address;
+
   return {
     config: {
       ...DEFAULT_WEDDING_BUNDLE.config,
       ...rawConfig,
       ceremony_type: resolvedCeremonyType,
+      ceremony_events: resolvedCeremonyEvents,
+      groom_address: resolvedGroomAddress,
+      bride_address: resolvedBrideAddress,
       media: normalizeMedia(rawConfig.media),
     },
     events:
@@ -268,12 +303,20 @@ export async function updateAdminBundle(payload: {
     return getWeddingBundle();
   }
 
-  // Lưu kèm ceremonyType trong JSONB media để tương thích ngược khi bảng Supabase chưa chạy ALTER TABLE thêm cột ceremony_type
-  const { ceremony_type: ceremonyType, ...supabaseConfigPayload } =
-    payload.config;
+  // Lưu kèm metadata mở rộng trong JSONB media để tương thích ngược khi bảng Supabase chưa chạy ALTER TABLE
+  const {
+    ceremony_type: ceremonyType,
+    ceremony_events: ceremonyEvents,
+    groom_address: groomAddress,
+    bride_address: brideAddress,
+    ...supabaseConfigPayload
+  } = payload.config;
   const mediaWithMeta = {
     ...normalizeMedia(payload.config.media),
     ceremonyType,
+    ceremonyEvents,
+    groomAddress,
+    brideAddress,
   };
 
   const [cfgRes, evUpsertRes, giftUpsertRes] = await Promise.all([

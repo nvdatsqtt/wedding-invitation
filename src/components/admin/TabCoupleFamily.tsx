@@ -224,6 +224,31 @@ export function TabCoupleFamily({ config, onChange }: TabCoupleFamilyProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-2 rounded-[10px] bg-[#FAF7F8] p-3">
+            <p className="text-[12px] font-bold text-[#6F6060]">NHÀ TRAI</p>
+            <input
+              type="text"
+              placeholder="Tên Bố Chú rể"
+              value={config.groom_father}
+              onChange={(e) => patch("groom_father", e.target.value)}
+              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
+            />
+            <input
+              type="text"
+              placeholder="Tên Mẹ Chú rể"
+              value={config.groom_mother}
+              onChange={(e) => patch("groom_mother", e.target.value)}
+              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
+            />
+            <input
+              type="text"
+              placeholder="Địa chỉ gia đình Nhà Trai"
+              value={config.groom_address}
+              onChange={(e) => patch("groom_address", e.target.value)}
+              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
+            />
+          </div>
+
+          <div className="space-y-2 rounded-[10px] bg-[#FAF7F8] p-3">
             <p className="text-[12px] font-bold text-[#6F6060]">NHÀ GÁI</p>
             <input
               type="text"
@@ -239,22 +264,11 @@ export function TabCoupleFamily({ config, onChange }: TabCoupleFamilyProps) {
               onChange={(e) => patch("bride_mother", e.target.value)}
               className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
             />
-          </div>
-
-          <div className="space-y-2 rounded-[10px] bg-[#FAF7F8] p-3">
-            <p className="text-[12px] font-bold text-[#6F6060]">NHÀ TRAI</p>
             <input
               type="text"
-              placeholder="Tên Bố Chú rể"
-              value={config.groom_father}
-              onChange={(e) => patch("groom_father", e.target.value)}
-              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
-            />
-            <input
-              type="text"
-              placeholder="Tên Mẹ Chú rể"
-              value={config.groom_mother}
-              onChange={(e) => patch("groom_mother", e.target.value)}
+              placeholder="Địa chỉ gia đình Nhà Gái"
+              value={config.bride_address}
+              onChange={(e) => patch("bride_address", e.target.value)}
               className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
             />
           </div>

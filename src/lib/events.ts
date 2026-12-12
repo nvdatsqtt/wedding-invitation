@@ -3,7 +3,12 @@ import { WeddingEvent } from "@/types/wedding";
 export const MAX_WEDDING_EVENTS = 10;
 export const MIN_WEDDING_EVENTS = 1;
 
-export type EventPresetKey = "bride_party" | "ceremony" | "bao_hy" | "custom";
+export type EventPresetKey =
+  | "bride_party"
+  | "vu_quy"
+  | "ceremony"
+  | "bao_hy"
+  | "custom";
 
 export interface EventPresetTemplate {
   key: Exclude<EventPresetKey, "custom">;
@@ -25,6 +30,14 @@ export const EVENT_PRESETS: readonly EventPresetTemplate[] = [
     time_label: "10 : 30 , THỨ TƯ",
     venue_title: "TẠI TƯ GIA NHÀ GÁI",
     venue_address: "Địa chỉ tư gia Nhà Gái",
+  },
+  {
+    key: "vu_quy",
+    buttonLabel: "Lễ Vu Quy",
+    title: "LỄ VU QUY",
+    time_label: "09 : 00 , THỨ TƯ",
+    venue_title: "TẠI TƯ GIA NHÀ GÁI",
+    venue_address: "Thôn Hòn Dung, Xã Khánh Sơn, Tỉnh Khánh Hoà",
   },
   {
     key: "ceremony",

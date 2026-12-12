@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   buildQuickInviteUrl,
+  DEFAULT_CEREMONY_EVENTS,
+  filterEventsForCeremony,
   getCeremonyLabel,
+  normalizeCeremonyEventMap,
   resolveCeremonyType,
 } from "./ceremony";
 
@@ -46,5 +49,69 @@ describe("ceremony helpers", () => {
     expect(
       buildQuickInviteUrl("https://thiep.example.com", "   ", "bao-hy")
     ).toBe("https://thiep.example.com/?le=bao-hy");
+  });
+
+  it("lọc đúng danh sách lịch trình theo loại hôn lễ và bỏ qua sự kiện bị ẩn", () => {
+    const events = [
+      { id: "groom_ceremony", enabled: true },
+      { id: "bride_vu_quy", enabled: true },
+      { id: "bao_hy_party", enabled: true },
+      { id: "hidden_event", enabled: false },
+    ];
+
+    const map = {
+      "thanh-hon": ["groom_ceremony", "bao_hy_party", "hidden_event"],
+      "vu-quy": ["bride_vu_quy", "bao_hy_party"],
+      "bao-hy": ["bao_hy_party"],
+    };
+
+    expect(
+      filterEventsForCeremony(events, "thanh-hon", map).map((e) => e.id)
+    ).toEqual(["groom_ceremony", "bao_hy_party"]);
+
+    expect(
+      filterEventsForCeremony(events, "vu-quy", map).map((e) => e.id)
+    ).toEqual(["bride_vu_quy", "bao_hy_party"]);
+
+    expect(
+      filterEventsForCeremony(events, "bao-hy", map).map((e) => e.id)
+    ).toEqual(["bao_hy_party"]);
+  });
+
+  it("fallback về toàn bộ sự kiện đang bật khi loại lễ chưa gắn sự kiện hoặc ID không khớp", () => {
+    const events = [
+      { id: "evt_1", enabled: true },
+      { id: "evt_2", enabled: true },
+      { id: "evt_3", enabled: false },
+    ];
+
+    expect(
+      filterEventsForCeremony(events, "vu-quy", {
+        "thanh-hon": ["evt_1"],
+        "vu-quy": [],
+        "bao-hy": ["khong_ton_tai"],
+      }).map((e) => e.id)
+    ).toEqual(["evt_1", "evt_2"]);
+
+    expect(
+      filterEventsForCeremony(events, "bao-hy", {
+        "thanh-hon": ["evt_1"],
+        "vu-quy": [],
+        "bao-hy": ["khong_ton_tai"],
+      }).map((e) => e.id)
+    ).toEqual(["evt_1", "evt_2"]);
+  });
+
+  it("chuẩn hóa map gắn sự kiện từ dữ liệu thiếu hoặc sai định dạng", () => {
+    expect(normalizeCeremonyEventMap(null)).toEqual(DEFAULT_CEREMONY_EVENTS);
+    expect(
+      normalizeCeremonyEventMap({
+        "vu-quy": ["bride_vu_quy", " ", 123],
+      })
+    ).toEqual({
+      "thanh-hon": DEFAULT_CEREMONY_EVENTS["thanh-hon"],
+      "vu-quy": ["bride_vu_quy"],
+      "bao-hy": DEFAULT_CEREMONY_EVENTS["bao-hy"],
+    });
   });
 });
