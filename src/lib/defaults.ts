@@ -36,6 +36,7 @@ export const DEFAULT_WEDDING_BUNDLE: WeddingBundle = {
     id: "default",
     groom_name: "Tuấn Minh",
     bride_name: "Mai Lan",
+    ceremony_type: "thanh-hon",
     monogram_left: "M",
     monogram_right: "L",
     wedding_date: "2026-05-28",

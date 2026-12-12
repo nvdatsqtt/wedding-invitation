@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { DEFAULT_WEDDING_BUNDLE } from "@/lib/defaults";
+import { resolveCeremonyType } from "@/lib/ceremony";
 import { slugifyVietnamese } from "@/lib/slug";
 import {
   getSupabaseAdminClient,
@@ -97,6 +98,10 @@ async function readLocalStore(): Promise<LocalStoreData> {
       config: {
         ...fallback.config,
         ...(parsed.config ?? {}),
+        ceremony_type: resolveCeremonyType(
+          parsed.config?.ceremony_type,
+          fallback.config.ceremony_type
+        ),
         media: normalizeMedia(parsed.config?.media),
       },
       events:
@@ -198,10 +203,24 @@ export async function getWeddingBundle(): Promise<WeddingBundle> {
   ]);
 
   const rawConfig = configRes.data ?? DEFAULT_WEDDING_BUNDLE.config;
+  const rawMedia =
+    rawConfig.media && typeof rawConfig.media === "object"
+      ? (rawConfig.media as Record<string, unknown>)
+      : {};
+  const resolvedCeremonyType = resolveCeremonyType(
+    typeof rawConfig.ceremony_type === "string"
+      ? rawConfig.ceremony_type
+      : typeof rawMedia.ceremonyType === "string"
+      ? rawMedia.ceremonyType
+      : undefined,
+    DEFAULT_WEDDING_BUNDLE.config.ceremony_type
+  );
+
   return {
     config: {
       ...DEFAULT_WEDDING_BUNDLE.config,
       ...rawConfig,
+      ceremony_type: resolvedCeremonyType,
       media: normalizeMedia(rawConfig.media),
     },
     events:
@@ -249,11 +268,20 @@ export async function updateAdminBundle(payload: {
     return getWeddingBundle();
   }
 
+  // Lưu kèm ceremonyType trong JSONB media để tương thích ngược khi bảng Supabase chưa chạy ALTER TABLE thêm cột ceremony_type
+  const { ceremony_type: ceremonyType, ...supabaseConfigPayload } =
+    payload.config;
+  const mediaWithMeta = {
+    ...normalizeMedia(payload.config.media),
+    ceremonyType,
+  };
+
   const [cfgRes, evUpsertRes, giftUpsertRes] = await Promise.all([
     sb
       .from("wedding_config")
       .update({
-        ...payload.config,
+        ...supabaseConfigPayload,
+        media: mediaWithMeta,
         updated_at: now,
       })
       .eq("id", "default"),

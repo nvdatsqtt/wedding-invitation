@@ -1,4 +1,7 @@
 import { z } from "zod";
+import type { CeremonyType } from "@/lib/ceremony";
+
+export type { CeremonyType } from "@/lib/ceremony";
 
 /**
  * Cấu trúc đường dẫn toàn bộ hình ảnh trên thiệp cưới.
@@ -23,6 +26,7 @@ export interface WeddingConfig {
   id: string;
   groom_name: string;
   bride_name: string;
+  ceremony_type: CeremonyType;
   monogram_left: string;
   monogram_right: string;
   wedding_date: string; // Định dạng YYYY-MM-DD
@@ -153,9 +157,12 @@ export const weddingMediaSchema = z.object({
   ogImage: mediaUrlSchema,
 });
 
+export const ceremonyTypeSchema = z.enum(["thanh-hon", "vu-quy", "bao-hy"]);
+
 export const weddingConfigUpdateSchema = z.object({
   groom_name: z.string().trim().min(1, "Vui lòng nhập tên chú rể").max(80),
   bride_name: z.string().trim().min(1, "Vui lòng nhập tên cô dâu").max(80),
+  ceremony_type: ceremonyTypeSchema.default("thanh-hon"),
   monogram_left: z.string().trim().min(1).max(3),
   monogram_right: z.string().trim().min(1).max(3),
   wedding_date: z

@@ -3,6 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildWeddingCalendar } from "@/lib/calendar";
+import { CeremonyType, getCeremonyLabel } from "@/lib/ceremony";
 import { GuestSide, WeddingBundle, WishEntry } from "@/types/wedding";
 import { AlbumLightbox } from "./AlbumLightbox";
 import { CalendarPolaroidSection } from "./CalendarPolaroidSection";
@@ -25,6 +26,7 @@ interface InvitationShellProps {
   bundle: WeddingBundle;
   guestName: string;
   defaultGuestSide?: GuestSide;
+  ceremonyType?: CeremonyType;
 }
 
 /**
@@ -35,8 +37,12 @@ export function InvitationShell({
   bundle,
   guestName,
   defaultGuestSide = "both",
+  ceremonyType,
 }: InvitationShellProps) {
   const { config, events, giftAccounts } = bundle;
+  const resolvedCeremonyLabel = getCeremonyLabel(
+    ceremonyType ?? config.ceremony_type
+  );
   const calendar = useMemo(
     () => buildWeddingCalendar(config.wedding_date),
     [config.wedding_date]
@@ -246,6 +252,7 @@ export function InvitationShell({
           guestName={guestName}
           brideName={config.bride_name}
           groomName={config.groom_name}
+          ceremonyLabel={resolvedCeremonyLabel}
         />
 
         <CouplePortraitsSection

@@ -3,7 +3,8 @@
 import { MusicNotes, UploadSimple } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { buildWeddingCalendar } from "@/lib/calendar";
-import { WeddingConfig } from "@/types/wedding";
+import { CEREMONY_OPTIONS, getCeremonyLabel } from "@/lib/ceremony";
+import { CeremonyType, WeddingConfig } from "@/types/wedding";
 
 interface TabCoupleFamilyProps {
   config: WeddingConfig;
@@ -124,6 +125,33 @@ export function TabCoupleFamily({ config, onChange }: TabCoupleFamilyProps) {
               className="w-full rounded-[8px] border border-[#D8D0D2] px-3 py-2 text-[14px]"
             />
           </div>
+        </div>
+
+        <div className="pt-1">
+          <label className="block text-[12px] font-medium text-[#35302F] mb-1">
+            Loại buổi tiệc mặc định (Lời mời trên thiệp)
+          </label>
+          <select
+            value={config.ceremony_type}
+            onChange={(e) =>
+              patch("ceremony_type", e.target.value as CeremonyType)
+            }
+            className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[14px]"
+          >
+            {CEREMONY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-[11px] text-[#6F6060]">
+            Hiển thị mặc định:{" "}
+            <strong>
+              Trân trọng kính mời Quý Khách đến tham dự tiệc mừng{" "}
+              {getCeremonyLabel(config.ceremony_type)} của {config.groom_name}{" "}
+              &amp; {config.bride_name}
+            </strong>
+          </p>
         </div>
       </section>
 

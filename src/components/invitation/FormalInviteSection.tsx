@@ -6,15 +6,17 @@ interface FormalInviteSectionProps {
   guestName: string;
   brideName: string;
   groomName: string;
+  ceremonyLabel: string;
 }
 
 /**
- * Phần 3: Lời mời trang trọng cá nhân hóa tên khách mời và bố cục chéo tên Cô dâu - Chú rể với dấu & lớn.
+ * Phần 3: Lời mời trang trọng cá nhân hóa tên khách mời, loại buổi tiệc và bố cục chéo tên Chú rể - Cô dâu với dấu & lớn.
  */
 export function FormalInviteSection({
   guestName,
   brideName,
   groomName,
+  ceremonyLabel,
 }: FormalInviteSectionProps) {
   const reduce = useReducedMotion();
 
@@ -38,13 +40,13 @@ export function FormalInviteSection({
       </motion.p>
 
       <p className="mt-2.5 font-serif text-[14px] tracking-[0.14em] uppercase text-[#6F6060]">
-        THAM DỰ TIỆC MỪNG LỄ THÀNH HÔN CỦA
+        ĐẾN THAM DỰ TIỆC MỪNG {ceremonyLabel} CỦA
       </p>
 
-      {/* Bố cục chéo 2 tên với chữ & lớn và bó hoa mini ở chính giữa */}
+      {/* Bố cục chéo 2 tên (Chú rể trên trái, Cô dâu dưới phải) với chữ & lớn và bó hoa mini ở chính giữa */}
       <div className="relative mx-auto mt-5 max-w-[330px] py-2">
         <p className="text-left pl-2 font-serif text-[32px] font-medium leading-none text-[#922B3E]">
-          {brideName}
+          {groomName}
         </p>
 
         <div className="relative flex items-center justify-center my-1">
@@ -63,7 +65,7 @@ export function FormalInviteSection({
         </div>
 
         <p className="text-right pr-2 font-serif text-[32px] font-medium leading-none text-[#922B3E]">
-          {groomName}
+          {brideName}
         </p>
       </div>
     </section>

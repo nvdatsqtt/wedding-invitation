@@ -247,7 +247,11 @@ export function AdminDashboard({
                 }
               />
             )}
-            {activeTab === "guests" && <TabGuestsRsvpWishes />}
+            {activeTab === "guests" && (
+              <TabGuestsRsvpWishes
+                defaultCeremonyType={bundle.config.ceremony_type}
+              />
+            )}
           </>
         )}
       </main>

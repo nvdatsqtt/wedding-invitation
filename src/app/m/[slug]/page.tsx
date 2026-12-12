@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
+import { resolveCeremonyType } from "@/lib/ceremony";
 import { getGuestLinkBySlug, getWeddingBundle } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -62,14 +63,16 @@ export async function generateMetadata({
 }
 
 /**
- * Đường dẫn rút gọn cá nhân hóa (/m/anh-nam) tra cứu khách mời từ CSDL.
+ * Đường dẫn rút gọn cá nhân hóa (/m/anh-nam) tra cứu khách mời từ CSDL, hỗ trợ ?le=... ghi đè loại hôn lễ.
  */
 export default async function PersonalizedGuestPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ le?: string | string[]; type?: string | string[] }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const [guest, bundle] = await Promise.all([
     getGuestLinkBySlug(slug),
     getWeddingBundle(),
@@ -79,11 +82,17 @@ export default async function PersonalizedGuestPage({
     notFound();
   }
 
+  const ceremonyType = resolveCeremonyType(
+    query.le ?? query.type,
+    bundle.config.ceremony_type
+  );
+
   return (
     <InvitationShell
       bundle={bundle}
       guestName={guest.guest_name}
       defaultGuestSide={guest.guest_side}
+      ceremonyType={ceremonyType}
     />
   );
 }

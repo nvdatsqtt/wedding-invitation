@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS wedding_config (
   id TEXT PRIMARY KEY DEFAULT 'default',
   groom_name TEXT NOT NULL DEFAULT 'Tuấn Minh',
   bride_name TEXT NOT NULL DEFAULT 'Mai Lan',
+  ceremony_type TEXT NOT NULL DEFAULT 'thanh-hon',
   monogram_left TEXT NOT NULL DEFAULT 'M',
   monogram_right TEXT NOT NULL DEFAULT 'L',
   wedding_date DATE NOT NULL DEFAULT '2026-05-28',

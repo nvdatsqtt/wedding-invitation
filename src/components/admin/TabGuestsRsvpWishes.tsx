@@ -1,31 +1,59 @@
 "use client";
 
 import {
+  ArrowSquareOut,
   Check,
   Copy,
   DownloadSimple,
   Eye,
   EyeSlash,
+  Info,
   LinkSimple,
+  Sparkle,
   Trash,
 } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
-import { GuestLink, GuestSide, RsvpEntry, WishEntry } from "@/types/wedding";
+import { useEffect, useMemo, useState } from "react";
+import {
+  buildQuickInviteUrl,
+  CEREMONY_OPTIONS,
+  getCeremonyLabel,
+} from "@/lib/ceremony";
+import {
+  CeremonyType,
+  GuestLink,
+  GuestSide,
+  RsvpEntry,
+  WishEntry,
+} from "@/types/wedding";
+
+interface TabGuestsRsvpWishesProps {
+  defaultCeremonyType?: CeremonyType;
+}
 
 /**
- * Tab 5 trong Admin: Thống kê & Xuất CSV RSVP, Duyệt/Ẩn lời chúc và Tạo nhanh link mời cá nhân hóa.
+ * Tab 5 trong Admin: Tạo link mời nhanh trực tiếp từ URL, tạo short link, thống kê & xuất CSV RSVP, duyệt lời chúc.
  */
-export function TabGuestsRsvpWishes() {
+export function TabGuestsRsvpWishes({
+  defaultCeremonyType = "thanh-hon",
+}: TabGuestsRsvpWishesProps) {
   const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
   const [wishes, setWishes] = useState<WishEntry[]>([]);
   const [guestLinks, setGuestLinks] = useState<GuestLink[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const [quickGuestName, setQuickGuestName] = useState("");
+  const [quickCeremony, setQuickCeremony] =
+    useState<CeremonyType>(defaultCeremonyType);
 
   const [bulkNames, setBulkNames] = useState("");
   const [bulkSide, setBulkSide] = useState<GuestSide>("both");
   const [creatingLinks, setCreatingLinks] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [filterSide, setFilterSide] = useState<"all" | GuestSide>("all");
+
+  useEffect(() => {
+    setQuickCeremony(defaultCeremonyType);
+  }, [defaultCeremonyType]);
 
   useEffect(() => {
     let active = true;
@@ -106,6 +134,16 @@ export function TabGuestsRsvpWishes() {
     return `${window.location.origin}${pathOrQuery}`;
   }
 
+  const siteOrigin =
+    typeof window !== "undefined" ? window.location.origin : "";
+  const quickLinkPath = useMemo(
+    () => buildQuickInviteUrl("", quickGuestName, quickCeremony),
+    [quickGuestName, quickCeremony]
+  );
+  const quickLinkFull = siteOrigin
+    ? buildQuickInviteUrl(siteOrigin, quickGuestName, quickCeremony)
+    : quickLinkPath;
+
   if (loading) {
     return (
       <div className="rounded-[14px] bg-white p-8 text-center text-[13px] text-[#6F6060]">
@@ -116,12 +154,135 @@ export function TabGuestsRsvpWishes() {
 
   return (
     <div className="space-y-5">
-      {/* 1. Tạo link mời cá nhân hóa */}
+      {/* 1. Tạo nhanh link mời trực tiếp (không cần short link) */}
+      <section className="rounded-[14px] bg-white p-4 shadow-xs border border-[#E7E1E3] space-y-3">
+        <div className="flex items-center gap-2 text-[#922B3E]">
+          <Sparkle size={18} weight="bold" />
+          <h2 className="text-[15px] font-bold">
+            1. Tạo nhanh Link mời trực tiếp (Không cần short link)
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[12px] font-medium text-[#35302F] mb-1">
+              Tên khách mời
+            </label>
+            <input
+              type="text"
+              value={quickGuestName}
+              onChange={(e) => setQuickGuestName(e.target.value)}
+              placeholder="Ví dụ: Anh Nam & Gia đình"
+              className="w-full rounded-[8px] border border-[#D8D0D2] px-3 py-2 text-[13px]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-medium text-[#35302F] mb-1">
+              Loại hôn lễ
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {CEREMONY_OPTIONS.map((opt) => {
+                const active = quickCeremony === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setQuickCeremony(opt.value)}
+                    className={`rounded-[8px] border px-2 py-2 text-[12px] font-medium transition ${
+                      active
+                        ? "border-[#922B3E] bg-[#922B3E] text-white"
+                        : "border-[#D8D0D2] bg-white text-[#35302F] hover:bg-[#FAF7F8]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-[10px] border border-[#EFB8C8] bg-[#FDF2F5] p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#922B3E]">
+              Link mời xem trước ({getCeremonyLabel(quickCeremony)})
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => copyToClipboard("quick-url", quickLinkFull)}
+                className="inline-flex items-center gap-1 rounded-full bg-[#922B3E] px-3 py-1 text-[11px] font-medium text-white hover:bg-[#7A2232]"
+              >
+                {copiedKey === "quick-url" ? (
+                  <>
+                    <Check size={12} weight="bold" />
+                    <span>Đã copy link</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={12} />
+                    <span>Copy link</span>
+                  </>
+                )}
+              </button>
+              <a
+                href={quickLinkPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[#D8D0D2] bg-white px-3 py-1 text-[11px] font-medium text-[#35302F] hover:bg-[#F7F5F6]"
+              >
+                <span>Mở thử</span>
+                <ArrowSquareOut size={12} />
+              </a>
+            </div>
+          </div>
+          <p className="break-all rounded-[6px] bg-white px-2.5 py-2 font-mono text-[12px] text-[#35302F] border border-[#EFEAEB]">
+            {quickLinkFull}
+          </p>
+        </div>
+
+        {/* Hướng dẫn tự sửa trực tiếp từ URL */}
+        <div className="rounded-[10px] border border-[#EFEAEB] bg-[#FAF7F8] p-3 text-[12px] text-[#35302F] space-y-1.5">
+          <p className="flex items-center gap-1.5 font-semibold text-[#922B3E]">
+            <Info size={15} weight="fill" />
+            <span>Hướng dẫn tự sửa nhanh trực tiếp trên URL (không cần vào Admin)</span>
+          </p>
+          <p>
+            • Cấu trúc chuẩn:{" "}
+            <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] border border-[#E7E1E3]">
+              {siteOrigin || "https://ten-mien-cua-ban"}/?to=Tên+Khách&amp;le=thanh-hon
+            </code>
+          </p>
+          <p>
+            • Sửa tên khách (<code className="font-mono font-semibold">to=</code>): thay dấu cách bằng{" "}
+            <code className="font-mono font-semibold">+</code> để Zalo/Messenger không bị đứt link (ví dụ:{" "}
+            <code className="font-mono text-[11px]">?to=Chị+Linh+và+Gia+đình</code>).
+          </p>
+          <p>
+            • Sửa loại hôn lễ (<code className="font-mono font-semibold">le=</code>): dùng 1 trong 3 mã{" "}
+            <code className="rounded bg-white px-1 font-mono text-[11px] border border-[#E7E1E3]">
+              thanh-hon
+            </code>{" "}
+            (Lễ Thành hôn),{" "}
+            <code className="rounded bg-white px-1 font-mono text-[11px] border border-[#E7E1E3]">
+              vu-quy
+            </code>{" "}
+            (Lễ Vu quy),{" "}
+            <code className="rounded bg-white px-1 font-mono text-[11px] border border-[#E7E1E3]">
+              bao-hy
+            </code>{" "}
+            (Lễ Báo hỷ).
+          </p>
+        </div>
+      </section>
+
+      {/* 2. Tạo danh sách link rút gọn lưu sẵn */}
       <section className="rounded-[14px] bg-white p-4 shadow-xs border border-[#E7E1E3] space-y-3">
         <div className="flex items-center gap-2 text-[#922B3E]">
           <LinkSimple size={18} weight="bold" />
           <h2 className="text-[15px] font-bold">
-            1. Tạo nhanh Link mời cá nhân hóa (Zalo / Messenger)
+            2. Tạo danh sách Short Link (/m/ten-khach)
           </h2>
         </div>
 
@@ -241,11 +402,11 @@ export function TabGuestsRsvpWishes() {
         )}
       </section>
 
-      {/* 2. Thống kê & Danh sách RSVP */}
+      {/* 3. Thống kê & Danh sách RSVP */}
       <section className="rounded-[14px] bg-white p-4 shadow-xs border border-[#E7E1E3] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[15px] font-bold text-[#922B3E]">
-            2. Danh sách Xác nhận tham dự (RSVP)
+            3. Danh sách Xác nhận tham dự (RSVP)
           </h2>
           <a
             href="/api/admin/rsvps?format=csv"
@@ -353,10 +514,10 @@ export function TabGuestsRsvpWishes() {
         )}
       </section>
 
-      {/* 3. Quản lý lời chúc nổi */}
+      {/* 4. Quản lý lời chúc nổi */}
       <section className="rounded-[14px] bg-white p-4 shadow-xs border border-[#E7E1E3] space-y-3">
         <h2 className="text-[15px] font-bold text-[#922B3E]">
-          3. Duyệt Lời chúc nổi ({wishes.length})
+          4. Duyệt Lời chúc nổi ({wishes.length})
         </h2>
 
         <div className="divide-y divide-[#EFEAEB] rounded-[10px] border border-[#EFEAEB]">

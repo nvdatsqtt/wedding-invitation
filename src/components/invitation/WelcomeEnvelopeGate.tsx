@@ -37,7 +37,7 @@ export function WelcomeEnvelopeGate({
     >
       <div className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col items-center justify-center bg-[#F1F0EF] px-6 py-10 shadow-2xl">
         <p className="font-script text-[28px] text-[#922B3E] -rotate-3 mb-2">
-          We got married
+          Save the date
         </p>
 
         {/* Phong bì hồng phấn đóng kín kèm dấu sáp monogram */}
@@ -45,7 +45,7 @@ export function WelcomeEnvelopeGate({
           initial={reduce ? false : { y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6 }}
-          className="relative mt-2 mb-7 w-[270px] h-[196px] rounded-[10px] linen-envelope-surface shadow-[0_14px_34px_rgba(146,43,62,0.18)] border border-white/40 overflow-hidden"
+          className="relative mt-2 mb-5 w-[270px] h-[196px] rounded-[10px] linen-envelope-surface shadow-[0_14px_34px_rgba(146,43,62,0.18)] border border-white/40 overflow-hidden"
         >
           {/* Nắp tam giác trên phong bì */}
           <div
@@ -71,15 +71,7 @@ export function WelcomeEnvelopeGate({
           </div>
         </motion.div>
 
-        <p className="font-serif text-[13px] tracking-[0.22em] uppercase text-[#6F6060]">
-          Trân Trọng Kính Mời
-        </p>
-
-        <h2 className="mt-1.5 text-center font-serif text-[30px] font-semibold text-[#922B3E] leading-tight">
-          {guestName}
-        </h2>
-
-        <div className="mt-4 flex items-center gap-2 text-[#6F6060] font-serif text-[15px]">
+        <div className="flex items-center gap-2 text-[#6F6060] font-serif text-[16px]">
           <span>{groomName}</span>
           <Heart size={14} weight="fill" className="text-[#922B3E]" />
           <span>{brideName}</span>
@@ -87,6 +79,14 @@ export function WelcomeEnvelopeGate({
         <p className="mt-1 font-serif text-[15px] tracking-[0.16em] text-[#35302F]">
           {dateLabel}
         </p>
+
+        <p className="mt-5 font-serif text-[13px] tracking-[0.22em] uppercase text-[#6F6060]">
+          Trân Trọng Kính Mời
+        </p>
+
+        <h2 className="mt-1.5 text-center font-serif text-[30px] font-semibold text-[#922B3E] leading-tight">
+          {guestName}
+        </h2>
 
         <button
           type="button"

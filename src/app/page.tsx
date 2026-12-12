@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
+import { getCeremonyLabel, resolveCeremonyType } from "@/lib/ceremony";
 import { getWeddingBundle } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,11 @@ function toAbsoluteUrl(urlOrPath: string, origin: string): string {
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ to?: string | string[] }>;
+  searchParams: Promise<{
+    to?: string | string[];
+    le?: string | string[];
+    type?: string | string[];
+  }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const guestName = resolveGuestName(params.to);
@@ -41,11 +46,16 @@ export async function generateMetadata({
     getWeddingBundle(),
     resolveSiteOrigin(),
   ]);
+  const ceremonyType = resolveCeremonyType(
+    params.le ?? params.type,
+    config.ceremony_type
+  );
 
   const title = config.og_title_template
     .replace(/\{guest\}/g, guestName)
     .replace(/\{groom\}/g, config.groom_name)
-    .replace(/\{bride\}/g, config.bride_name);
+    .replace(/\{bride\}/g, config.bride_name)
+    .replace(/\{ceremony\}/g, getCeremonyLabel(ceremonyType));
 
   const ogImageUrl = toAbsoluteUrl(
     config.media.ogImage || config.media.envelopeLeft,
@@ -79,16 +89,30 @@ export async function generateMetadata({
 }
 
 /**
- * Trang chủ hiển thị thiệp cưới hoàn chỉnh với tên khách mời lấy từ tham số URL (?to=...).
+ * Trang chủ hiển thị thiệp cưới hoàn chỉnh với tên khách mời (?to=...) và loại hôn lễ (?le=...).
  */
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ to?: string | string[] }>;
+  searchParams: Promise<{
+    to?: string | string[];
+    le?: string | string[];
+    type?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const guestName = resolveGuestName(params.to);
   const bundle = await getWeddingBundle();
+  const ceremonyType = resolveCeremonyType(
+    params.le ?? params.type,
+    bundle.config.ceremony_type
+  );
 
-  return <InvitationShell bundle={bundle} guestName={guestName} />;
+  return (
+    <InvitationShell
+      bundle={bundle}
+      guestName={guestName}
+      ceremonyType={ceremonyType}
+    />
+  );
 }

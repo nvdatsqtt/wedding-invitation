@@ -10,7 +10,7 @@ interface HeroEnvelopeSectionProps {
 
 /**
  * Phần 1: Hero Phong bì ảnh hồng phấn — tái hiện bố cục đặc trưng của mẫu thiep-cuoi-60.
- * Gồm chữ "We got married", phong bì mở với 2 ảnh nghiêng + thiệp nhỏ, dấu sáp monogram, hoa màu nước, tên cặp đôi và ngày cưới.
+ * Gồm chữ "Save the date", phong bì mở với 2 ảnh nghiêng + thiệp nhỏ, dấu sáp monogram, hoa màu nước, tên cặp đôi và ngày cưới.
  */
 export function HeroEnvelopeSection({
   config,
@@ -30,7 +30,7 @@ export function HeroEnvelopeSection({
         transition={{ duration: 0.9, ease: "easeOut" }}
         className="font-script text-[30px] text-[#922B3E] -rotate-[8deg] self-start ml-7 mb-7 select-none"
       >
-        We got married
+        Save the date
       </motion.p>
 
       {/* Cụm phong bì nhiều lớp ở trung tâm */}
@@ -72,7 +72,7 @@ export function HeroEnvelopeSection({
             className="absolute left-1/2 -top-[42px] -translate-x-1/2 w-[124px] h-[155px] rotate-[3deg] rounded-[4px] bg-[#FAF6EF] border border-[#E6DCD0] shadow-md px-2.5 pt-3 text-center z-10"
           >
             <p className="font-script text-[12px] text-[#922B3E] leading-tight">
-              We&apos;re getting married!
+              Save the date
             </p>
             <p className="mt-1 font-serif text-[8px] tracking-[0.16em] uppercase text-[#6F6060]">
               Celebrate With Us

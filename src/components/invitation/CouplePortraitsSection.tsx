@@ -13,7 +13,7 @@ interface CouplePortraitsSectionProps {
 }
 
 /**
- * Phần 4: Chân dung dọc Cô dâu (trái) & Chú rể (phải) đặt trên dải hồng phấn cùng 2 câu trích dẫn xoay dọc ở giữa.
+ * Phần 4: Chân dung dọc Chú rể (trái) & Cô dâu (phải) đặt trên dải hồng phấn cùng 2 câu trích dẫn xoay dọc ở giữa.
  */
 export function CouplePortraitsSection({
   bridePortrait,
@@ -37,7 +37,7 @@ export function CouplePortraitsSection({
           className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[186px] bg-[#EFB8C8]"
         />
 
-        {/* Ảnh chân dung Cô dâu bên trái */}
+        {/* Ảnh chân dung Chú rể bên trái (đồng bộ cột Nhà Trai) */}
         <motion.div
           initial={reduce ? false : { opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -46,8 +46,8 @@ export function CouplePortraitsSection({
           className="relative z-10 w-[37%] aspect-[1/2.05] shadow-[0_4px_14px_rgba(53,48,47,0.32)] overflow-hidden"
         >
           <img
-            src={bridePortrait}
-            alt={`Cô dâu ${brideName}`}
+            src={groomPortrait}
+            alt={`Chú rể ${groomName}`}
             className="h-full w-full object-cover"
           />
         </motion.div>
@@ -75,7 +75,7 @@ export function CouplePortraitsSection({
           </div>
         </div>
 
-        {/* Ảnh chân dung Chú rể bên phải */}
+        {/* Ảnh chân dung Cô dâu bên phải (đồng bộ cột Nhà Gái) */}
         <motion.div
           initial={reduce ? false : { opacity: 0, x: 20 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -84,8 +84,8 @@ export function CouplePortraitsSection({
           className="relative z-10 w-[35%] aspect-[1/2.15] shadow-[0_4px_14px_rgba(53,48,47,0.32)] overflow-hidden"
         >
           <img
-            src={groomPortrait}
-            alt={`Chú rể ${groomName}`}
+            src={bridePortrait}
+            alt={`Cô dâu ${brideName}`}
             className="h-full w-full object-cover"
           />
         </motion.div>
