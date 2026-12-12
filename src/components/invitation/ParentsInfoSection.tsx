@@ -37,7 +37,7 @@ export function ParentsInfoSection({
             {groomMother}
           </p>
           {groomAddress?.trim() && (
-            <p className="mt-1.5 font-serif text-[12px] italic leading-snug text-[#6F6060]/90">
+            <p className="mt-1.5 whitespace-pre-line font-serif text-[12px] italic leading-snug text-[#6F6060]/90">
               {groomAddress}
             </p>
           )}
@@ -54,7 +54,7 @@ export function ParentsInfoSection({
             {brideMother}
           </p>
           {brideAddress?.trim() && (
-            <p className="mt-1.5 font-serif text-[12px] italic leading-snug text-[#6F6060]/90">
+            <p className="mt-1.5 whitespace-pre-line font-serif text-[12px] italic leading-snug text-[#6F6060]/90">
               {brideAddress}
             </p>
           )}

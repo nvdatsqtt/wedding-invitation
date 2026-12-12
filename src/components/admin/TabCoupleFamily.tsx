@@ -239,12 +239,12 @@ export function TabCoupleFamily({ config, onChange }: TabCoupleFamilyProps) {
               onChange={(e) => patch("groom_mother", e.target.value)}
               className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
             />
-            <input
-              type="text"
-              placeholder="Địa chỉ gia đình Nhà Trai"
+            <textarea
+              rows={2}
+              placeholder="Địa chỉ gia đình Nhà Trai (nhấn Enter để xuống dòng)"
               value={config.groom_address}
               onChange={(e) => patch("groom_address", e.target.value)}
-              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
+              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px] resize-y"
             />
           </div>
 
@@ -264,12 +264,12 @@ export function TabCoupleFamily({ config, onChange }: TabCoupleFamilyProps) {
               onChange={(e) => patch("bride_mother", e.target.value)}
               className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
             />
-            <input
-              type="text"
-              placeholder="Địa chỉ gia đình Nhà Gái"
+            <textarea
+              rows={2}
+              placeholder="Địa chỉ gia đình Nhà Gái (nhấn Enter để xuống dòng)"
               value={config.bride_address}
               onChange={(e) => patch("bride_address", e.target.value)}
-              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px]"
+              className="w-full rounded-[8px] border border-[#D8D0D2] bg-white px-3 py-2 text-[13px] resize-y"
             />
           </div>
         </div>
